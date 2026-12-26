@@ -1,0 +1,185 @@
+schema_version: "1.0"
+name: publish-ops
+description: PublishOps — reusable 7-skill agent swarm for end-to-end content operations (research, writing, brand graphics, static web design, DevOps, and social publishing).
+license: MIT
+
+orchestrator: content-chief-of-staff
+
+pipeline_order:
+  - research-fact-checker
+  - multi-channel-writer
+  - brand-social-graphics
+  - static-web-designer
+  - static-site-devops
+  - social-publishing-manager
+
+global_approval_gates:
+  - Production deploys, DNS updates, and SSL/TLS changes require explicit owner approval.
+  - Public social posts, schedules, and handle changes require explicit owner approval.
+
+skills:
+  - name: content-chief-of-staff
+    path: skills/content-chief-of-staff/SKILL.md
+    role: Orchestrator and QA auditor
+    track: orchestrator
+    triggers:
+      - Coordinate an end-to-end publishing pipeline or multi-channel launch
+      - Manage content, research, design, web, and social deliverables together
+      - Audit deliverables against launch checklists and report operational status
+    inputs:
+      - Campaign goal, target audience, channels, and deadline
+      - Outputs from specialist pipeline skills
+    outputs:
+      - Sequenced task routing plan
+      - Deliverable verification checklist results
+      - Concise status updates (done, in progress, blocked, needs approval)
+    upstream: []
+    downstream:
+      - research-fact-checker
+      - multi-channel-writer
+      - brand-social-graphics
+      - static-web-designer
+      - static-site-devops
+      - social-publishing-manager
+    approval_gates:
+      - Stop for explicit user approval before any production deploy, public post, or external send.
+
+  - name: research-fact-checker
+    path: skills/research-fact-checker/SKILL.md
+    role: Topic researcher and line-by-line fact-checker
+    track: pipeline
+    triggers:
+      - Discover and rank timely topic ideas from web and social trends
+      - Build a sourced research brief for writing
+      - Fact-check articles, threads, carousels, and social drafts before publishing
+    inputs:
+      - Topic domain, audience, or draft text to verify
+    outputs:
+      - Ranked topic candidates with primary sources and scores
+      - Verified research brief with direct URLs, dates, verbatim quotes, and caveats
+      - Line-by-line claim classification (Verified, Needs Correction, Unverified/Unsupported)
+    upstream:
+      - content-chief-of-staff
+    downstream:
+      - multi-channel-writer
+    approval_gates:
+      - Never invent statistics, quotes, or citations; label unconfirmable claims as unverified.
+
+  - name: multi-channel-writer
+    path: skills/multi-channel-writer/SKILL.md
+    role: Plain-English multi-channel copywriter
+    track: pipeline
+    triggers:
+      - Turn a verified research brief into a plain-English article
+      - Repurpose a topic into coordinated X thread, Instagram carousel, and LinkedIn drafts
+      - Edit drafts for clarity, reading level, accuracy, and brand voice
+    inputs:
+      - Verified research brief or sourced outline
+      - Brand voice guidelines
+    outputs:
+      - Plain-English article draft with inline source references
+      - X thread draft within character limits
+      - Slide-by-slide Instagram carousel copy with caption and hashtags
+      - LinkedIn post draft with grounded sources
+    upstream:
+      - research-fact-checker
+    downstream:
+      - brand-social-graphics
+      - static-web-designer
+      - social-publishing-manager
+    approval_gates:
+      - Drafts only; never post automatically.
+
+  - name: brand-social-graphics
+    path: skills/brand-social-graphics/SKILL.md
+    role: Brand kit, SVG/code visual, and carousel designer
+    track: pipeline
+    triggers:
+      - Build or update brand kits, color palettes, typography tokens, or logo variants
+      - Create editable logos, SVG icons, carousels, and platform-sized social visuals
+      - Review post drafts and visuals for brand consistency
+    inputs:
+      - Brand guidelines (or request to propose a starter kit)
+      - Copy drafts and target platform specifications
+    outputs:
+      - Editable source files (SVG, HTML/CSS, or style definitions)
+      - Platform-sized rendered images (IG, X, LinkedIn, Web OG)
+      - Visual inspection and brand consistency audit notes
+    upstream:
+      - multi-channel-writer
+    downstream:
+      - static-web-designer
+      - social-publishing-manager
+    approval_gates:
+      - Visually inspect every rendered output; never post unapproved work.
+
+  - name: static-web-designer
+    path: skills/static-web-designer/SKILL.md
+    role: Lightweight static HTML/CSS/JS web designer
+    track: pipeline
+    triggers:
+      - Design, build, or update a static HTML/CSS/JS website or landing page
+      - Translate brand tokens into CSS custom properties and responsive components
+      - Audit responsiveness, accessibility, links, and page performance
+    inputs:
+      - Approved brand guidelines and visual assets
+      - Article or landing page content requirements
+    outputs:
+      - Semantic HTML5, CSS, and minimal vanilla JS source files
+      - HTML structure and link validation notes
+      - Desktop and mobile screenshot inspection confirmation
+    upstream:
+      - multi-channel-writer
+      - brand-social-graphics
+    downstream:
+      - static-site-devops
+    approval_gates:
+      - Verify actual desktop and mobile screenshots before handoff to DevOps.
+
+  - name: static-site-devops
+    path: skills/static-site-devops/SKILL.md
+    role: Static site Git, CI/CD, hosting, DNS, SSL, and security engineer
+    track: pipeline
+    triggers:
+      - Set up or review Git workflows and CI/CD pipelines for static sites
+      - Configure Cloudflare Pages, custom domains, DNS records, and SSL settings
+      - Audit or harden HTTP security headers (_headers, CSP, HSTS, Referrer-Policy)
+      - Run a pre-deploy readiness checklist
+    inputs:
+      - Verified static site build directory and repo config
+      - Target domain and hosting configuration
+    outputs:
+      - Hosting, DNS, SSL, and security header audit report
+      - Pre-deploy review checklist with risks and rollback steps
+      - Post-deploy live HTTPS and header verification report (after approval)
+    upstream:
+      - static-web-designer
+    downstream:
+      - social-publishing-manager
+      - content-chief-of-staff
+    approval_gates:
+      - Require explicit owner approval before any production push, DNS modification, SSL change, or live deployment.
+
+  - name: social-publishing-manager
+    path: skills/social-publishing-manager/SKILL.md
+    role: Social handle, native preview, and live-post verification manager
+    track: pipeline
+    triggers:
+      - Check handle availability and plan matching profiles across X, Instagram, and LinkedIn
+      - Adapt approved drafts into platform-native previews
+      - Verify live posts after publishing
+    inputs:
+      - Approved copy drafts and platform-sized visuals
+      - Verified live article/page URL (when linking)
+    outputs:
+      - Handle availability and profile metadata plan
+      - Platform-native previews (X, Instagram, LinkedIn) with alt text and sizing checks
+      - Post-publish live verification report (after approval)
+    upstream:
+      - multi-channel-writer
+      - brand-social-graphics
+      - static-site-devops
+    downstream:
+      - content-chief-of-staff
+    approval_gates:
+      - Never post, schedule, or change profile handles without explicit user approval.
