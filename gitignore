@@ -1,0 +1,29 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# Local install & temp outputs
+installed-skills/
+dist/
+build/
+tmp/
+*.log
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
